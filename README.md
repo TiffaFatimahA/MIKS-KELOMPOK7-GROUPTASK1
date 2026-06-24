@@ -1,7 +1,29 @@
-# Wazuh SIEM Deployment + DDoS Attack Simulation
+<div align="center">
 
-> **Tugas Kelompok — Keamanan Jaringan**  
-> Institut Teknologi Sepuluh Nopember (ITS) — 2026
+# 🛡️ Wazuh SIEM Deployment + DDoS Attack Simulation
+
+**Tugas Kelompok — Keamanan Jaringan**
+Institut Teknologi Sepuluh Nopember (ITS) — 2026
+
+![Wazuh Dashboard Result](datacsrip.jpeg)
+
+*Wazuh Security Events Dashboard — 3,313 total alerts, 3,309 critical (level 12+) selama simulasi DDoS HTTP Flood*
+
+</div>
+
+---
+
+## Daftar Isi
+
+1. [Anggota Kelompok](#anggota-kelompok)
+2. [Deskripsi Proyek](#deskripsi-proyek)
+3. [Arsitektur Sistem](#arsitektur-sistem)
+4. [Spesifikasi Infrastruktur](#spesifikasi-infrastruktur)
+5. [Deployment — Point 1](#deployment--point-1)
+6. [DDoS Attack Scenario — Point 2](#ddos-attack-scenario--point-2)
+7. [Logging Density & Distribution — Point 3](#logging-density--distribution--point-3)
+8. [Hasil dan Kesimpulan](#hasil-dan-kesimpulan)
+9. [Referensi](#referensi)
 
 ---
 
@@ -76,9 +98,9 @@ Proyek ini mengimplementasikan **Wazuh SIEM (Security Information and Event Mana
 | vm-agent-1 | Wazuh Agent + **Attacker** | B2ats_v2 | 2 | 1 GiB | 57.158.24.143 | 10.0.0.5 | Active |
 | vm-agent-02 | Wazuh Agent + **Target** | B2ats_v2 | 2 | 1 GiB | 20.2.82.117 | 10.0.0.6 | Active |
 
-**Platform:** Microsoft Azure for Students ($100 kredit)  
-**OS:** Ubuntu Server 22.04 LTS  
-**Wazuh Version:** 4.7.5  
+**Platform:** Microsoft Azure for Students ($100 kredit)
+**OS:** Ubuntu Server 22.04 LTS
+**Wazuh Version:** 4.7.5
 **Region:** East Asia
 
 ---
@@ -216,7 +238,7 @@ sudo /var/ossec/bin/agent_control -l
 
 ## DDoS Attack Scenario — Point 2
 
-> **Disclaimer:** Simulasi dilakukan HANYA pada VM lab milik sendiri.  
+> **Disclaimer:** Simulasi dilakukan HANYA pada VM lab milik sendiri.
 > DDoS ke sistem orang lain adalah tindak pidana (UU ITE No. 11 Tahun 2008).
 
 ### Skenario Serangan
@@ -256,8 +278,6 @@ sudo systemctl restart wazuh-manager
 
 ### Eksekusi Serangan — 3 Terminal Sekaligus
 
----
-
 #### Terminal 1 — Wazuh Manager (Monitor/Pengamat)
 
 **Peran:** Ruang kontrol — melihat semua alert real-time
@@ -284,6 +304,13 @@ for line in sys.stdin:
 
 **Kenapa:** Semua alert dari Agent-01 dan Agent-02 masuk ke sini. Kita pantau alert dengan `src=10.0.0.5` sebagai bukti DDoS terdeteksi.
 
+<div align="center">
+
+![Terminal 1 - Wazuh Manager](termianl1_wazuhmanager.jpeg)
+*Terminal 1 — Script monitoring alert real-time di Wazuh Manager*
+
+</div>
+
 ---
 
 #### Terminal 2 — vm-agent-02 (Target/Korban)
@@ -300,13 +327,12 @@ sudo tail -f /var/log/nginx/access.log
 
 **Kenapa:** Membuktikan nginx Agent-02 menerima ribuan request dari IP `10.0.0.5`. Layar penuh dengan `10.0.0.5 GET /` adalah bukti nyata DDoS berhasil masuk ke target.
 
-**Output saat diserang:**
+<div align="center">
 
-```
-10.0.0.5 - - [19/May/2026:02:06:04 +0000] "GET / HTTP/1.0" 200 612 "-" "ApacheBench/2.3"
-10.0.0.5 - - [19/May/2026:02:06:04 +0000] "GET / HTTP/1.0" 200 612 "-" "ApacheBench/2.3"
-... ribuan baris dari IP yang sama!
-```
+![Terminal 2 - Agent Target](terminal2-agent2.jpeg)
+*Terminal 2 — nginx access.log di vm-agent-02 dibanjiri request dari attacker (10.0.0.5)*
+
+</div>
 
 ---
 
@@ -333,21 +359,20 @@ ab -n 10000 -c 100 http://10.0.0.6/
 
 **Kenapa:** Agent-01 membanjiri nginx Agent-02 dengan 10.000 request — seperti 100 orang menelepon bersamaan sampai operator kewalahan.
 
-**Output:**
+<div align="center">
 
-```
-Benchmarking 10.0.0.6 (be patient)
-Completed 1000 requests
-Completed 2000 requests
-...
-Total of 8781 requests completed
-```
+![Terminal 3 - Attacker](terminal%203-agent1.jpeg)
+*Terminal 3 — Eksekusi HTTP Flood dari vm-agent-1 menggunakan ApacheBench*
+
+</div>
 
 ---
 
 ### Hasil Deteksi Wazuh di Dashboard
 
 **Filter:** `data.srcip: 10.0.0.5` *(hanya alert dari IP Agent-01)*
+
+> Lihat banner dashboard di bagian atas README untuk tampilan visual hasil deteksi.
 
 | Metric | Nilai | Keterangan |
 |--------|-------|------------|
@@ -418,7 +443,7 @@ DDoS menghasilkan **ribuan log per detik**. Tanpa pengelolaan yang baik:
 - Performance sistem monitoring menurun drastis
 - Alert penting tenggelam di antara noise log
 
-**Bukti nyata:**  
+**Bukti nyata:**
 Saat HTTP Flood berjalan, Wazuh melaporkan:
 
 ```
@@ -521,6 +546,13 @@ for lvl, count in sorted(levels.items()):
 
 **Hasil:**
 
+<div align="center">
+
+![Distribusi Level Alert](distribusi%20level.jpeg)
+*Output command analisis distribusi level alert di Wazuh Manager*
+
+</div>
+
 ```
 Distribusi level alert:
 Level 3  :   927 events ← minimum level tersimpan
@@ -620,5 +652,9 @@ vm-agent-02: 46% → wajar sebagai target DDoS
 
 ---
 
-*Tugas Keamanan Jaringan — Institut Teknologi Sepuluh Nopember (ITS) 2026*  
-*Last updated: 19 Mei 2026*
+<div align="center">
+
+*Tugas Keamanan Jaringan — Institut Teknologi Sepuluh Nopember (ITS) 2026*
+*Last updated: 24 Juni 2026*
+
+</div>
